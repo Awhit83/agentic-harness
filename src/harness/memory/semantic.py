@@ -85,6 +85,15 @@ def insert_fact(
     return fact_id
 
 
+def count_by_source(conn: sqlite3.Connection, source_episodic_id: str) -> int:
+    """Count how many facts were promoted from a given episodic session."""
+    row = conn.execute(
+        "SELECT COUNT(*) FROM facts WHERE source_episodic_id = ?",
+        (source_episodic_id,),
+    ).fetchone()
+    return row[0]
+
+
 def search_memory(
     conn: sqlite3.Connection, query_embedding: list[float], k: int = 5
 ) -> list[FactMatch]:
