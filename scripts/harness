@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Single-command entrypoint for the harness CLI, per Phase 11's DoD
+# ("single command (e.g. `harness chat`) wires together ..."). Wraps
+# `python -m harness.cli` so it's runnable as `./scripts/harness chat ...`
+# without needing to remember the module path or manage PYTHONPATH.
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+if [ -x "$REPO_ROOT/.venv/bin/python" ]; then
+    PYTHON="$REPO_ROOT/.venv/bin/python"
+else
+    PYTHON="python3"
+fi
+
+PYTHONPATH="$REPO_ROOT/src:${PYTHONPATH:-}" exec "$PYTHON" -m harness.cli "$@"
