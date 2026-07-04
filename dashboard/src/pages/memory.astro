@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/main.astro';
+import { listFacts } from '../lib/db';
+
+const facts = listFacts();
+---
+
+<Layout title="Semantic Memory">
+  <h2>Semantic Memory <span class="badge">{facts.length}</span></h2>
+  <p class="summary">Facts promoted via the <code>remember()</code> tool.</p>
+
+  {facts.length === 0 && <p class="empty">No facts have been promoted yet.</p>}
+
+  {facts.map(f => (
+    <div class="fact">
+      <div class="fact-text">{f.text}</div>
+      <div class="fact-meta">
+        {f.tags && <span class="tag">{f.tags}</span>}
+        {f.source_episodic_id && (
+          <span class="source">
+            from <a href={`/session/${encodeURIComponent(f.source_episodic_id)}`}>
+              {f.source_episodic_id.length > 32
+                ? f.source_episodic_id.slice(0, 32) + '…'
+                : f.source_episodic_id}
+            </a>
+          </span>
+        )}
+        <span class="time">{f.created_at}</span>
+      </div>
+    </div>
+  ))}
+</Layout>
+
+<style>
+  .badge { background: var(--accent); color: #fff; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+  .summary { color: var(--muted); margin-bottom: 1rem; }
+  .empty { text-align: center; color: var(--muted); padding: 2rem; }
+  .fact {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .fact-text { font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .fact-meta { display: flex; gap: 0.75rem; align-items: center; font-size: 0.8rem; color: var(--muted); }
+  .tag {
+    display: inline-block;
+    background: #2a2a3c;
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+  .source a { color: var(--muted); }
+  .source a:hover { color: var(--accent); }
+  .time { margin-left: auto; }
+</style>

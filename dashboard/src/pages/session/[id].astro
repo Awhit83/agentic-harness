@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/main.astro';
+import { getTurns } from '../../lib/db';
+
+const { id } = Astro.params;
+if (!id) return Astro.redirect('/');
+
+const turns = getTurns(id);
+const sessionLabel = id.length > 48 ? id.slice(0, 48) + '…' : id;
+---
+
+<Layout title={`Session ${sessionLabel}`}>
+  <a href="/" class="back">&larr; Sessions</a>
+  <h2>Session <code>{sessionLabel}</code></h2>
+  <p class="summary">{turns.length} turn(s).</p>
+
+  <div class="transcript">
+    {turns.length === 0 && <p class="empty">No turns recorded for this session.</p>}
+    {turns.map(t => (
+      <div class={`turn turn-${t.role}`}>
+        <div class="turn-header">
+          <span class={`role-badge ${t.role}`}>{t.role}</span>
+          <span class="turn-idx">#{t.turn_index}</span>
+          <span class="turn-time">{t.created_at}</span>
+        </div>
+        <div class="turn-content">{t.content}</div>
+      </div>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .back { display: inline-block; margin-bottom: 0.5rem; font-size: 0.9rem; }
+  .summary { color: var(--muted); margin-bottom: 1.5rem; }
+  .transcript { display: flex; flex-direction: column; gap: 0.75rem; }
+  .turn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+  }
+  .turn-header {
+    display: flex; gap: 0.75rem; align-items: center;
+    margin-bottom: 0.4rem; font-size: 0.8rem;
+  }
+  .turn-idx { color: var(--muted); }
+  .turn-time { color: var(--muted); margin-left: auto; font-size: 0.75rem; }
+  .turn-content { white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+  .empty { text-align: center; color: var(--muted); padding: 2rem; }
+</style>

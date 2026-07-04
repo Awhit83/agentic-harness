@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/main.astro';
+import { listSessions } from '../lib/db';
+
+const sessions = listSessions();
+const total = sessions.length;
+const totalTurns = sessions.reduce((s, r) => s + r.turn_count, 0);
+---
+
+<Layout title="Sessions">
+  <h2>Sessions <span class="badge">{total}</span></h2>
+  <p class="summary">{totalTurns} turns across {total} session(s).</p>
+  <table>
+    <thead>
+      <tr><th>Session ID</th><th>Created</th><th>Turns</th><th></th></tr>
+    </thead>
+    <tbody>
+      {sessions.length === 0 && <tr><td colspan="4" class="empty">No sessions found.</td></tr>}
+      {sessions.map(s => (
+        <tr>
+          <td><code>{s.id}</code></td>
+          <td>{s.created_at}</td>
+          <td>{s.turn_count}</td>
+          <td><a href={`/session/${encodeURIComponent(s.id)}`}>view</a></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Layout>
+
+<style>
+  .badge { background: var(--accent); color: #fff; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+  .summary { color: var(--muted); margin-bottom: 1rem; }
+  td, th { padding: 0.4rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  code { font-size: 0.9rem; }
+  .empty { text-align: center; color: var(--muted); padding: 2rem; }
+</style>
