@@ -86,9 +86,10 @@ def pre_tool_call(
             allowed=False, reason=f"missing required args for {tool_name!r}: {missing}"
         )
 
-    if tool_name == "browser" and domain_allowlist is not None:
-        url = args.get("url", "")
-        domain = urlparse(url).netloc
+    if domain_allowlist is not None and "url" in args:
+        # Applies to any tool taking a "url" arg (e.g. playwright-mcp's
+        # browser_navigate), not just a literal tool named "browser".
+        domain = urlparse(args["url"]).netloc
         if domain not in domain_allowlist:
             return HookDecision(
                 allowed=False,

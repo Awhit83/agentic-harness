@@ -9,4 +9,5 @@ __pycache__/
 models/*.gguf
 node_modules/
 dist/
+.playwright-mcp/
 .DS_Store
